@@ -68,8 +68,7 @@
         "tag": "ads-all",
         "type": "remote",
         "format": "binary",
-        "url": "https://://githubusercontent.com",
-        "download_detour": "fast-direct",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-category-ads-all.srs",
         "update_interval": "24h"
       }
     ],

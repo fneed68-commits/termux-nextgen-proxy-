@@ -63,6 +63,16 @@
     }
   ],
   "route": {
+    "rule_set": [
+      {
+        "tag": "ads-all",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://://githubusercontent.com",
+        "download_detour": "fast-direct",
+        "update_interval": "24h"
+      }
+    ],
     "rules": [
       {
         "inbound": "mixed-in",
@@ -78,25 +88,7 @@
         "outbound": "fast-direct"
       },
       {
-        "domain_keyword": [
-          "doubleclick",
-          "googleadservices",
-          "googlesyndication",
-          "adservice",
-          "analytics",
-          "adsystem",
-          "app-measurement",
-          "crashlytics",
-          "unityads",
-          "applovin",
-          "://facebook.com",
-          "://tiktokv.com",
-          "scorecardresearch",
-          "taboola",
-          "outbrain",
-          "telemetry",
-          "metrics"
-        ],
+        "rule_set": "ads-all",
         "action": "reject"
       },
       {

@@ -3,12 +3,27 @@
     "level": "warn",
     "timestamp": true
   },
+  "experimental": {
+    "cache_file": {
+      "enabled": true,
+      "path": "cache.db",
+      "store_dns": true
+    },
+    "clash_api": {
+      "external_controller": "127.0.0.1:9095"
+    }
+  },
   "dns": {
     "servers": [
       {
         "type": "udp",
-        "tag": "cloudflare-dns",
+        "tag": "cf-dns",
         "server": "1.1.1.1"
+      },
+      {
+        "type": "udp",
+        "tag": "quad9-dns",
+        "server": "9.9.9.9"
       }
     ],
     "strategy": "ipv4_only"
@@ -17,29 +32,50 @@
     {
       "type": "mixed",
       "tag": "mixed-in",
-      "listen": "127.0.0.1",
-      "listen_port": 8080
+      "listen": "0.0.0.0",
+      "listen_port": 8080,
+      "users": [
+        {
+          "username": "ashraf",
+          "password": "2026"
+        }
+      ],
+      "tcp_fast_open": true,
+      "udp_fragment": true
     }
   ],
   "outbounds": [
     {
       "type": "direct",
-      "tag": "direct-out",
+      "tag": "fast-direct",
+      "tcp_fast_open": true,
+      "connect_timeout": "4s",
       "domain_resolver": {
-        "server": "cloudflare-dns",
+        "server": "cf-dns",
         "strategy": "ipv4_only"
       }
+    },
+    {
+      "type": "http",
+      "tag": "squid-cache",
+      "server": "127.0.0.1",
+      "server_port": 3128
     }
   ],
   "route": {
     "rules": [
       {
         "inbound": "mixed-in",
-        "action": "sniff"
+        "action": "sniff",
+        "timeout": "250ms"
       },
       {
         "protocol": "dns",
         "action": "hijack-dns"
+      },
+      {
+        "ip_is_private": true,
+        "outbound": "fast-direct"
       },
       {
         "domain_keyword": [
@@ -52,12 +88,23 @@
           "app-measurement",
           "crashlytics",
           "unityads",
-          "applovin"
+          "applovin",
+          "://facebook.com",
+          "://tiktokv.com",
+          "scorecardresearch",
+          "taboola",
+          "outbrain",
+          "telemetry",
+          "metrics"
         ],
         "action": "reject"
+      },
+      {
+        "port": 80,
+        "outbound": "squid-cache"
       }
     ],
-    "final": "direct-out",
-    "default_domain_resolver": "cloudflare-dns"
+    "final": "fast-direct",
+    "default_domain_resolver": "cf-dns"
   }
 }

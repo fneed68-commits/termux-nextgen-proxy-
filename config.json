@@ -1,6 +1,17 @@
 {
   "log": {
-    "level": "info"
+    "level": "warn",
+    "timestamp": true
+  },
+  "dns": {
+    "servers": [
+      {
+        "type": "udp",
+        "tag": "cloudflare-dns",
+        "server": "1.1.1.1"
+      }
+    ],
+    "strategy": "ipv4_only"
   },
   "inbounds": [
     {
@@ -13,7 +24,11 @@
   "outbounds": [
     {
       "type": "direct",
-      "tag": "direct-out"
+      "tag": "direct-out",
+      "domain_resolver": {
+        "server": "cloudflare-dns",
+        "strategy": "ipv4_only"
+      }
     }
   ],
   "route": {
@@ -21,7 +36,28 @@
       {
         "inbound": "mixed-in",
         "action": "sniff"
+      },
+      {
+        "protocol": "dns",
+        "action": "hijack-dns"
+      },
+      {
+        "domain_keyword": [
+          "doubleclick",
+          "googleadservices",
+          "googlesyndication",
+          "adservice",
+          "analytics",
+          "adsystem",
+          "app-measurement",
+          "crashlytics",
+          "unityads",
+          "applovin"
+        ],
+        "action": "reject"
       }
-    ]
+    ],
+    "final": "direct-out",
+    "default_domain_resolver": "cloudflare-dns"
   }
 }
